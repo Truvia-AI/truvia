@@ -1,0 +1,28 @@
+[package]
+name = "truvia-engine-inference"
+description = "Engine provider backed by the Truvia inference service."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+truvia-domain.workspace = true
+# Never with the `testing` feature, not even as a dev-dependency: this crate's tests use the
+# real contract types, and the feature must stay out of every normal build.
+truvia-engines.workspace = true
+async-trait.workspace = true
+futures.workspace = true
+reqwest.workspace = true
+secrecy.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+wiremock.workspace = true
+
+[lints]
+workspace = true

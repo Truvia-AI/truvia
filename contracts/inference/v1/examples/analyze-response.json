@@ -1,0 +1,25 @@
+{
+  "correlation_id": "chk_019b1a2c3d4e7f8a9b0c1d2e3f4a5b6c",
+  "detector": {
+    "name": "face-liveness",
+    "version": "0.0.0-example",
+    "engine_kind": "face_liveness"
+  },
+  "outcome": "pass",
+  "risk_score": 0.08,
+  "confidence": 0.93,
+  "assurance": "substantial",
+  "signals": [
+    {
+      "code": "face.single_face_present",
+      "severity": "info",
+      "confidence": 0.99
+    },
+    {
+      "code": "media.recompression_detected",
+      "severity": "low",
+      "confidence": null
+    }
+  ],
+  "duration_ms": 412
+}

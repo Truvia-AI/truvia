@@ -1,0 +1,39 @@
+[package]
+name = "truvia-server"
+description = "The truvia binary: configuration, telemetry, wiring and CLI."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+name = "truvia_server"
+path = "src/lib.rs"
+
+[[bin]]
+name = "truvia"
+path = "src/main.rs"
+
+[dependencies]
+truvia-api.workspace = true
+truvia-core.workspace = true
+truvia-domain.workspace = true
+truvia-engine-inference.workspace = true
+truvia-engines.workspace = true
+truvia-store.workspace = true
+anyhow.workspace = true
+axum.workspace = true
+clap.workspace = true
+reqwest.workspace = true
+secrecy.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+url.workspace = true
+
+[lints]
+workspace = true

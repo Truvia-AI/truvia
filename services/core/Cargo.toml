@@ -1,0 +1,101 @@
+# Truvia Core: a modular monolith split into crates whose dependency rules Cargo enforces
+# (docs/architecture.md §3.1). Members add dependencies only as `name.workspace = true`.
+
+[workspace]
+# Required: a *virtual* workspace does not inherit resolver 3 from edition 2024. Under
+# resolver 1, dev-only features (truvia-engines/testing) leak into the release binary.
+resolver = "3"
+members = [
+    "crates/domain",
+    "crates/engines",
+    "crates/engine-inference",
+    "crates/store",
+    "crates/core",
+    "crates/api",
+    "crates/server",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+[workspace.dependencies]
+# Internal crates.
+truvia-domain = { path = "crates/domain" }
+truvia-engines = { path = "crates/engines" }
+truvia-engine-inference = { path = "crates/engine-inference" }
+truvia-store = { path = "crates/store" }
+truvia-core = { path = "crates/core" }
+truvia-api = { path = "crates/api" }
+
+# Async runtime and HTTP server.
+tokio = { version = "1.54", features = ["macros", "rt-multi-thread", "net", "signal", "time", "sync"] }
+axum = { version = "0.8.9", features = ["macros"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.7.1", features = [
+    "request-id",
+    "trace",
+    "timeout",
+    "limit",
+    "sensitive-headers",
+    "catch-panic",
+    "set-header",
+] }
+http-body-util = "0.1"
+futures = "0.3"
+
+# Persistence. One TLS crypto backend (aws-lc-rs, shared with reqwest); no OpenSSL, no ring.
+sqlx = { version = "0.9.1", default-features = false, features = [
+    "runtime-tokio",
+    "tls-rustls-aws-lc-rs",
+    "postgres",
+    "uuid",
+    "time",
+    "json",
+    "migrate",
+    "macros",
+] }
+# The feature is `script` (not `scripts`); it must be listed once defaults are off.
+redis = { version = "1.8", default-features = false, features = ["tokio-comp", "connection-manager", "script"] }
+
+# Outbound HTTP (inference service). HTTP/1.1 only; `rustls` means aws-lc-rs.
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
+
+# Observability.
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+
+# Serialization, errors and common types.
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_path_to_error = "0.1.20"
+thiserror = "2"
+anyhow = "1"
+uuid = { version = "1.29", features = ["v7", "serde"] }
+time = { version = "0.3", features = ["serde", "formatting", "parsing"] }
+url = "2.5"
+async-trait = "0.1"
+clap = { version = "4.6", features = ["derive", "env"] }
+
+# Secrets and cryptography.
+secrecy = "0.10"
+hmac = "0.13"
+sha2 = "0.11"
+subtle = "2.6"
+rand = "0.10"
+base64 = "0.23"
+
+# Test-only.
+proptest = "1.12"
+wiremock = "0.6"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
+dbg_macro = "warn"
+todo = "warn"

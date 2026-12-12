@@ -1,0 +1,16 @@
+{
+  "detector": "face-liveness",
+  "engine_kind": "face_liveness",
+  "correlation_id": "chk_019b1a2c3d4e7f8a9b0c1d2e3f4a5b6c",
+  "inputs": [
+    {
+      "kind": "image",
+      "role": "selfie.frame",
+      "uri": "evidence://evd_019b1a2c3d4e7f8a9b0c1d2e3f4a5b6d",
+      "content_type": "image/jpeg",
+      "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "size_bytes": 182044
+    }
+  ],
+  "options": {}
+}

@@ -1,0 +1,27 @@
+[package]
+name = "truvia-domain"
+description = "Truvia's pure domain model and rules (no I/O)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+# No I/O dependencies (docs/architecture.md §3.1): no tokio, sqlx, axum or reqwest.
+[dependencies]
+base64.workspace = true
+hmac.workspace = true
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+subtle.workspace = true
+thiserror.workspace = true
+time.workspace = true
+url.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

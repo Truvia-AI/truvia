@@ -1,0 +1,11 @@
+{
+  "detectors": [
+    {
+      "name": "face-liveness",
+      "version": "0.0.0-example",
+      "engine_kind": "face_liveness",
+      "accepted_inputs": ["image", "video"],
+      "status": "available"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+[package]
+name = "truvia-store"
+description = "PostgreSQL repositories (row-level security) and the Redis rate limiter."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+# Fixtures for integration tests here and downstream (truvia-core, truvia-api): test pools,
+# tenants, projects, API keys, policies, sessions and timestamp backdating. Off by default
+# and enabled only through dev-dependencies, so it never reaches the release binary.
+testing = []
+
+[dependencies]
+truvia-domain.workspace = true
+redis.workspace = true
+secrecy.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tokio.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+# Enables the `testing` fixtures for this crate's own integration tests.
+truvia-store = { workspace = true, features = ["testing"] }
+
+[lints]
+workspace = true
