@@ -1,0 +1,8 @@
+{
+  "type": "urn:truvia:problem:detector_not_found",
+  "title": "Detector not found",
+  "status": 404,
+  "code": "detector_not_found",
+  "detail": "No detector named 'face-liveness' is registered.",
+  "request_id": "req_019b1a2c3d4e7f8a9b0c1d2e3f4a5b6e"
+}

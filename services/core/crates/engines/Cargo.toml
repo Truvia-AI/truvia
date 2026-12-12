@@ -1,0 +1,32 @@
+[package]
+name = "truvia-engines"
+description = "Verification engine contract, resolver and orchestrator (no HTTP clients)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+# Test doubles (MockEngine, StaticResolver, StaticProbe). Enabled ONLY by dev-dependencies, so
+# the release binary (`cargo build --release --locked -p truvia-server --bin truvia`) never
+# compiles them in (docs/architecture.md §7). This crate's own unit tests get them through
+# `cfg(test)`, so it has no dev-dependency on itself.
+testing = []
+
+[dependencies]
+truvia-domain.workspace = true
+async-trait.workspace = true
+futures.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+# `test-util` provides `tokio::time::pause` and `#[tokio::test(start_paused = true)]`.
+tokio = { workspace = true, features = ["test-util"] }
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

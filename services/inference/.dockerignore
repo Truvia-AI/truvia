@@ -1,0 +1,10 @@
+# Allowlist: the image needs only the project metadata, the lockfile and the sources.
+# Everything else (.venv, caches, tests, local .env files) stays out of the build context.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!.python-version
+!src
+**/__pycache__
+**/*.py[cod]

@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+/* Light theme only for now; system font stack (no web fonts, so builds need no network). */
+:root {
+  color-scheme: light;
+}

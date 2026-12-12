@@ -1,0 +1,37 @@
+[package]
+name = "truvia-core"
+description = "Use cases, transaction boundaries, credential verification and rate limiting."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+truvia-domain.workspace = true
+truvia-engines.workspace = true
+truvia-store.workspace = true
+futures.workspace = true
+serde_json.workspace = true
+serde_path_to_error.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+# Test doubles (MockEngine, StaticResolver, StaticProbe) and database fixtures. The `testing`
+# features are enabled ONLY here, so a normal build of truvia-core, and therefore the release
+# binary, never compiles them in (docs/architecture.md §7, §14).
+truvia-engines = { workspace = true, features = ["testing"] }
+truvia-store = { workspace = true, features = ["testing"] }
+secrecy.workspace = true
+sqlx.workspace = true
+# `test-util` provides `#[tokio::test(start_paused = true)]`; `io-util` serves the in-memory
+# Redis of the rate-limit tests (tests/common/fake_redis.rs).
+tokio = { workspace = true, features = ["test-util", "io-util"] }
+# Captures log output in the privacy test.
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

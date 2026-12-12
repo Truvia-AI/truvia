@@ -1,0 +1,11 @@
+node_modules
+.next
+coverage
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+# next build copies .env/.env.production into .next/standalone; keep them out of the image.
+.env*
+Dockerfile
+.dockerignore
+.git

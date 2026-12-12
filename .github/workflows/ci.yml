@@ -1,0 +1,195 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: Core (Rust)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: services/core
+    services:
+      # Throwaway containers reachable only from this job. Service containers cannot
+      # take a command, so Redis runs without --requirepass here, and Postgres trusts local
+      # connections: there is no password to commit (or for secret scanners to flag).
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: truvia
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d truvia"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+      redis:
+        image: redis:8-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli -e ping"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      # Superuser URL: #[sqlx::test] creates a database per test and runs migrations.
+      DATABASE_URL: postgres://postgres@localhost:5432/truvia
+      TRUVIA_REDIS_URL: redis://localhost:6379/0
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+      RUST_BACKTRACE: "1"
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Create the truvia_app role (the local first-boot init script)
+        working-directory: .
+        run: |
+          TRUVIA_APP_DB_PASSWORD="$(openssl rand -hex 32)"
+          export TRUVIA_APP_DB_PASSWORD
+          docker exec -i -e TRUVIA_APP_DB_PASSWORD "${{ job.services.postgres.id }}" \
+            bash -s < infra/postgres/init/10-app-role.sh
+
+      - name: Install the Rust toolchain pinned by rust-toolchain.toml
+        run: |
+          rustup toolchain install
+          rustup component add rustfmt clippy
+          rustc --version
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: services/core
+
+      - name: cargo fmt
+        run: cargo fmt --all --check
+
+      - name: cargo clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: cargo test
+        run: cargo test --workspace --locked
+
+      - name: Release build of the truvia binary
+        run: >-
+          cargo build --release --locked -p truvia-server --bin truvia
+          --message-format=json-render-diagnostics > "$RUNNER_TEMP/release-build.jsonl"
+
+      - name: Assert the release build excludes the engines' testing feature
+        run: |
+          artifacts="$RUNNER_TEMP/release-build.jsonl"
+          jq -c -s '[.[] | select(.reason == "compiler-artifact" and .target.name == "truvia_engines") | {target: .target.kind, features}]' "$artifacts"
+          if ! jq -e -s '[.[] | select(.reason == "compiler-artifact" and .target.name == "truvia_engines")]
+                | length > 0 and all(.[]; any(.features[]; . == "testing") | not)' "$artifacts" > /dev/null; then
+            echo "::error::truvia-engines is missing from the release build, or was compiled with the testing feature"
+            exit 1
+          fi
+
+  inference:
+    name: Inference (Python)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: services/inference
+    steps:
+      - uses: actions/checkout@v7
+
+      # setup-uv publishes immutable releases and no floating major tag (there is no
+      # @v10), so it is pinned to a full v10 version.
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          # The uv of services/inference/Dockerfile (ghcr.io/astral-sh/uv:0.13.13), which
+          # also wrote uv.lock. Bump both together.
+          version: "0.13.13"
+          working-directory: services/inference
+          enable-cache: true
+
+      - name: uv.lock is up to date with pyproject.toml
+        run: uv lock --check
+
+      - run: uv sync --frozen
+
+      - name: ruff check
+        run: uv run --frozen ruff check .
+
+      - name: ruff format
+        run: uv run --frozen ruff format --check .
+
+      - name: mypy
+        run: uv run --frozen mypy
+
+      - name: pytest
+        run: uv run --frozen pytest
+
+  web:
+    name: Web (${{ matrix.app }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [dashboard, verify]
+    defaults:
+      run:
+        working-directory: apps/${{ matrix.app }}
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: apps/${{ matrix.app }}/package-lock.json
+
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  compose:
+    name: Compose and scripts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Generate a throwaway .env with scripts/setup-env.sh
+        run: |
+          scripts/setup-env.sh
+          scripts/setup-env.sh 2>&1 | grep -q 'already exists'
+
+      # --quiet: validate without printing the resolved file, which holds the secrets.
+      - name: docker compose config
+        run: |
+          docker compose config --quiet
+          docker compose config --services
+
+      - name: The Rust image is built once (core-api builds it, migrate reuses it)
+        run: |
+          docker compose build --print 2>/dev/null \
+            | jq -e '.target | has("core-api") and (has("migrate") | not)'
+
+      - name: Shell scripts
+        run: |
+          for f in scripts/*.sh infra/postgres/init/*.sh; do bash -n "$f"; done
+          shellcheck scripts/*.sh infra/postgres/init/*.sh
+          # The postgres entrypoint runs executable init scripts and sources the others.
+          test -x infra/postgres/init/10-app-role.sh
