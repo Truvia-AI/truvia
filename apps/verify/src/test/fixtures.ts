@@ -1,10 +1,13 @@
 // Test-only helpers. Nothing here is imported by application code.
 
-/** Two well-formed client tokens and their binds (first 16 hex chars of SHA-256). */
-export const TOKEN_A = "tvcs_jbyXsAQ2QEsriPIWfXKyBUaJH20OeZGSyxKCptx0uJ0";
-export const BIND_A = "4fb1027a8dce1a75";
-export const TOKEN_B = "tvcs_iFqMT5PXMJiHk1munZdHz79sAANKO1xNZTFAHPES66g";
-export const BIND_B = "945af4c7117d61f3";
+/**
+ * Two well-formed, deliberately fake client tokens (low entropy, so secret scanners do not
+ * flag them) and their binds (first 16 hex chars of SHA-256).
+ */
+export const TOKEN_A = `tvcs_${"A".repeat(43)}`;
+export const BIND_A = "d824d951340228ed";
+export const TOKEN_B = `tvcs_${"B".repeat(43)}`;
+export const BIND_B = "c4a473e4d38f4d27";
 
 export const CORE_URL = "http://core.test";
 

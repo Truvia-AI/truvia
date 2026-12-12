@@ -23,12 +23,13 @@ jobs:
         working-directory: services/core
     services:
       # Throwaway containers reachable only from this job. Service containers cannot
-      # take a command, so Redis runs without --requirepass here.
+      # take a command, so Redis runs without --requirepass here, and Postgres trusts local
+      # connections: there is no password to commit (or for secret scanners to flag).
       postgres:
         image: postgres:18-alpine
         env:
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
           POSTGRES_DB: truvia
         ports:
           - 5432:5432
@@ -48,7 +49,7 @@ jobs:
           --health-retries 30
     env:
       # Superuser URL: #[sqlx::test] creates a database per test and runs migrations.
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/truvia
+      DATABASE_URL: postgres://postgres@localhost:5432/truvia
       TRUVIA_REDIS_URL: redis://localhost:6379/0
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: "0"

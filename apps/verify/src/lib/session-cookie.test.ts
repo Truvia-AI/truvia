@@ -10,6 +10,7 @@ import {
   sessionPath,
   sessionSetCookie,
 } from "@/lib/session-cookie";
+import { BIND_A, TOKEN_A } from "@/test/fixtures";
 
 describe("deriveSessionCookie", () => {
   it("gives a __Secure- cookie with Secure for an https origin", () => {
@@ -62,8 +63,8 @@ describe("deriveSessionCookie", () => {
   });
 });
 
-const BIND = "4fb1027a8dce1a75";
-const TOKEN = "tvcs_jbyXsAQ2QEsriPIWfXKyBUaJH20OeZGSyxKCptx0uJ0";
+const BIND = BIND_A;
+const TOKEN = TOKEN_A;
 
 describe("isSessionBind", () => {
   it("accepts 16 lowercase hex characters", () => {
